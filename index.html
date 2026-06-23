@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>115學年度學科能力測驗 - 英文考科 (手機相容版)</title>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f3f4f6;
+            --paper-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Times New Roman', 'PingFang TC', 'Microsoft JhengHei', serif; }
+        body { background-color: var(--light-bg); color: #222; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        
+        header { background-color: var(--primary-color); color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 10; font-family: sans-serif; }
+        .logo-area h1 { font-size: 1.2rem; margin-bottom: 4px; }
+        .logo-area span { font-size: 0.85rem; opacity: 0.8; }
+        .status-area { display: flex; gap: 15px; align-items: center; }
+        .timer { background-color: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 20px; font-weight: bold; }
+        .btn-submit { background-color: var(--danger-color); color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        
+        .main-container { display: flex; flex: 1; overflow: hidden; }
+        
+        /* Sidebar (Desktop) */
+        aside { width: 260px; background-color: white; border-right: 1px solid #ddd; display: flex; flex-direction: column; padding: 15px; font-family: sans-serif; }
+        .sidebar-title { font-size: 0.95rem; font-weight: bold; color: #555; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 2px solid #ddd; }
+        .grid-container { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; overflow-y: auto; flex: 1; align-content: flex-start; }
+        .grid-item { aspect-ratio: 1; background-color: #eee; border: 1px solid #ccc; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-size: 0.85rem; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .grid-item.current { background-color: var(--warning-color); color: white; border-color: var(--warning-color); }
+        .grid-item.answered { background-color: var(--secondary-color); color: white; border-color: var(--secondary-color); }
+        .grid-item.correct { background-color: var(--success-color) !important; color: white; border-color: var(--success-color); }
+        .grid-item.wrong { background-color: var(--danger-color) !important; color: white; border-color: var(--danger-color); }
+
+        /* Main Content */
+        .content-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background-color: #e5e7eb; }
+        .section-tag { background-color: #dbeafe; color: #1e3a8a; padding: 8px 15px; font-size: 1rem; font-weight: bold; font-family: sans-serif; border-bottom: 1px solid #bfdbfe; flex-shrink: 0; }
+        
+        .split-view { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+        
+        /* Passage Area (Top) */
+        .passage-container { flex: 1.2; background-color: var(--paper-bg); padding: 25px 40px; overflow-y: auto; border-bottom: 3px solid #ccc; font-size: 1.15rem; line-height: 1.8; letter-spacing: 0.5px; -webkit-overflow-scrolling: touch; }
+        .passage-options { background-color: #f9fafb; border: 1px dashed #9ca3af; padding: 15px; margin-bottom: 20px; font-size: 1.05rem; }
+        .blank { display: inline-block; padding: 0 10px; border-bottom: 1px solid #000; font-weight: bold; color: #1e3a8a; margin: 0 5px; }
+        
+        /* Question Area (Bottom) */
+        .question-container { flex: 1; background-color: #fafafa; padding: 25px 40px; overflow-y: auto; display: flex; flex-direction: column; font-family: sans-serif; -webkit-overflow-scrolling: touch; }
+        .question-text { font-size: 1.15rem; font-weight: bold; margin-bottom: 20px; line-height: 1.5; color: #111; }
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        .option-item { display: flex; align-items: center; padding: 12px 15px; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; font-size: 1.05rem; background: white; transition: background 0.2s; }
+        .option-item:hover { background-color: #f3f4f6; }
+        .option-item.selected { background-color: #eff6ff; border-color: var(--secondary-color); font-weight: bold; }
+        .option-item input { margin-right: 15px; transform: scale(1.3); }
+        
+        .explanation-box { margin-top: 20px; padding: 15px; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; display: none; line-height: 1.6; font-size: 1rem; color: #065f46; }
+        .explanation-box.show { display: block; }
+        .explanation-box.wrong-ans { background-color: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+        /* Controls */
+        .controls { padding: 15px 40px; background: white; border-top: 1px solid #ddd; display: flex; justify-content: space-between; font-family: sans-serif; flex-shrink: 0; }
+        .btn-nav { background-color: white; border: 1px solid #9ca3af; padding: 10px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; color: #374151; }
+        .btn-nav:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 100; visibility: hidden; opacity: 0; transition: all 0.3s; }
+        .modal.show { visibility: visible; opacity: 1; }
+        .modal-content { background: white; padding: 40px; border-radius: 10px; text-align: center; max-width: 500px; width: 90%; font-family: sans-serif; }
+        .score-num { font-size: 4rem; font-weight: bold; color: var(--primary-color); margin: 20px 0; }
+
+        /* 手機相容模式 (Mobile Responsive CSS) */
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 10px; padding: 10px; text-align: center; }
+            .logo-area h1 { font-size: 1.1rem; }
+            .status-area { width: 100%; justify-content: space-between; }
+            
+            /* 將左右版面改為上下版面 */
+            .main-container { flex-direction: column; }
+            
+            /* 側邊欄變為上方橫向滾動條 */
+            aside { width: 100%; padding: 10px 15px; flex-direction: row; align-items: center; border-right: none; border-bottom: 2px solid #ddd; height: auto; }
+            .sidebar-title { display: none; } /* 隱藏「答題區」標題節省空間 */
+            .grid-container { display: flex; flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 5px; -webkit-overflow-scrolling: touch; }
+            .grid-item { min-width: 42px; height: 42px; aspect-ratio: auto; font-size: 0.95rem; border-radius: 8px; }
+            
+            /* 調整內文邊距 */
+            .passage-container { flex: 1; padding: 15px 20px; border-bottom: 3px solid #9ca3af; max-height: 40vh; font-size: 1.05rem; }
+            .question-container { flex: 1; padding: 15px 20px; }
+            .section-tag { padding: 6px 15px; font-size: 0.95rem; }
+            
+            .question-text { font-size: 1.1rem; margin-bottom: 15px; }
+            .option-item { padding: 12px 15px; font-size: 1rem; border-radius: 8px; }
+            .option-item input { transform: scale(1.4); } /* 讓手機圓圈大一點好點擊 */
+            
+            .controls { padding: 10px 20px; }
+            .btn-nav { padding: 10px 20px; font-size: 0.95rem; width: 45%; }
+            
+            .modal-content { padding: 30px 20px; width: 95%; }
+            .score-num { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1>115學年度學科能力測驗 - 英文考科</h1>
+            <span>全真文章排版模式</span>
+        </div>
+        <div class="status-area">
+            <div class="timer" id="timerBox">剩餘時間 100:00</div>
+            <button class="btn-submit" onclick="confirmSubmit()">確認交卷</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside>
+            <div class="sidebar-title">答題區 (隨點隨跳)</div>
+            <div class="grid-container" id="questionGrid"></div>
+        </aside>
+
+        <div class="content-area">
+            <div class="section-tag" id="sectionTag">讀取中...</div>
+            
+            <div class="split-view">
+                <!-- 原文顯示區 -->
+                <div class="passage-container" id="passageBox"></div>
+                
+                <!-- 題目作答區 -->
+                <div class="question-container">
+                    <div class="question-text" id="questionText">載入中...</div>
+                    <div class="options-list" id="optionsContainer"></div>
+                    <div class="explanation-box" id="explanationBox"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-nav" id="btnPrev" onclick="prevQuestion()">▲ 上一題</button>
+                <button class="btn-nav" id="btnNext" onclick="nextQuestion()">▼ 下一題</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="scoreModal">
+        <div class="modal-content">
+            <h2>測驗結束</h2>
+            <p>您的選擇題得分為：</p>
+            <div class="score-num" id="scoreDisplay">0 / 50</div>
+            <p style="color: #666; margin-bottom: 20px;">點擊下方按鈕可查看各題詳解，原文將顯示於上方供對照。</p>
+            <button class="btn-submit" style="background: var(--success-color);" onclick="closeModal()">進入逐題解析模式</button>
+        </div>
+    </div>
+
+    <script>
+        const passages = {
+            vocab: "<i>本題為單句詞彙題，請根據句意選出最適當的選項。</i>",
+            cloze1: `From the campfire to the café, people have always gathered together to share the latest news. White rhinoceroses, <span class="blank">11</span>, do the same thing—only their choice of meeting place is a giant pile of poop.<br><br>A new study indicates that rhinos have a smelly way to <span class="blank">12</span>. Scientists studying white rhinos in South Africa have found that these animals leave messages in their poop. In particular, they leave their poop in the same place for all the other members in the group to smell—just like humans leaving messages on social media. Furthermore, different rhinos leave different chemicals in their poop, which provide important <span class="blank">13</span> about the age, sex, general health, and reproductive conditions of each specific rhino. This is of great significance for the peace and harmony in the group. When all members in a group know what's going on with each other, it is <span class="blank">14</span> that they will fight.<br><br>The researchers have even made "fake poop" to see how different rhinos would react. They find that dominant males are particularly <span class="blank">15</span> the "fake poop" that carries chemicals from females ready to mate. The males sniff it for longer duration and come back to the same spot more frequently, a clear sign that they are gathering information about mating opportunities from the poop.`,
+            cloze2: `The history of dim sum stretches back to the early days of the Silk Road, an ancient network of trade routes connecting the East and the West. Those who traveled along the routes through China needed places to rest. Teahouses thus sprang up to <span class="blank">16</span> the weary travelers, offering them a cup of tea to help them regain energy. But the culinary art of dim sum <span class="blank">17</span>, for it was considered inappropriate to pair tea with food. Centuries later, the ability of tea to aid in digestion finally became known. Teahouse owners therefore began providing bite-sized snacks as an accompaniment, and the tradition of these Cantonese delicacies was born.<br><br>Dim sum is more than just an example of Chinese cuisine. It is <span class="blank">18</span> an enjoyable dining experience that can span hours. The small portions were designed to merely "touch the heart," as the name literally means, and <span class="blank">19</span> were first enjoyed as snacks. The small size allows the customer to order a great variety of dishes, creating a banquet of different tastes and flavors. It is customary for big groups to enjoy simple dishes together as <span class="blank">20</span>. Ultimately, dim sum the food is only a small part of the dim sum experience.`,
+            matching: `<div class="passage-options">
+                <b>選項：</b><br>
+                (A) retain &nbsp;&nbsp; (B) depend on &nbsp;&nbsp; (C) atmosphere &nbsp;&nbsp; (D) delay &nbsp;&nbsp; (E) unproductive<br>
+                (F) risk &nbsp;&nbsp; (G) function &nbsp;&nbsp; (H) minimal &nbsp;&nbsp; (I) dramatic &nbsp;&nbsp; (J) point to
+            </div>
+            Are you feeling a little guilty about your daily mid-afternoon snooze? Well, you don't need to. Taking a nap in the middle of the day is by no means <span class="blank">21</span>. In fact, you are giving your brain and your body some time to recharge and turn up refreshed.<br><br>
+            Research has shown that napping is linked with brain size and <span class="blank">22</span>; specifically, it can boost our cognition and memory. In our early 20s, our brain starts shrinking, which gradually slows cognition and increases dementia <span class="blank">23</span> in later life. The brain size of habitual nappers, however, is found to be better preserved. This suggests that napping may significantly <span class="blank">24</span> age-related brain shrinkage, and thus lower the possibility of developing dementia. Neurologists also confirm that naps can enhance memory and learning. For students cramming for college exams, napping will help <span class="blank">25</span> acquired knowledge and learned skills.<br><br>
+            Understanding how to perfect your nap is vital for reaping its benefits. To begin with, you need to find out the ideal length of a nap. Some studies recommend napping for 20 to 40 minutes, while others <span class="blank">26</span> shorter naps, such as 15 to 20 minutes. The best nap length, however, may <span class="blank">27</span> a person's physical condition and fatigue level. For some people, even a five-minute nap can bring about surprisingly <span class="blank">28</span> benefits.<br><br>
+            Furthermore, the environment where naps are taken also plays an important role. A dark space with little distraction is ideal for napping. So, find yourself a quiet place with <span class="blank">29</span> light or with blackout curtains. If you can't find a dark room, consider wearing a sleep mask. You can also add some soothing nature sounds to create a relaxing <span class="blank">30</span> which can make your naps more effective.`,
+            discourse: `<div class="passage-options">
+                <b>選項：</b><br>
+                (A) Another crucial factor is a society's immigration diversity.<br>
+                (B) Various factors have thus contributed to the phenomenon of smiling.<br>
+                (C) For most of recorded human history, the open smile has been deeply unfashionable.<br>
+                (D) A genuine smile indicates contentment, while a forced smile suggests underlying distress.<br>
+                (E) In fact, there is a well-known Russian proverb that goes, "Smiling with no reason is a sign of stupidity."
+            </div>
+            Smiling is a gesture that many people engage in dozens of times a day without thought. Most people believe that smiling is an expression of good feelings, a simple way to show happiness and friendliness. But does this hold true across time and cultures?<br><br>
+            <span class="blank">31</span> In the West, for example, portraits of men and women before the 1700s typically depicted them with a serious, unsmiling expression. The absence of smiles stemmed partly from the attempt to hide their decayed teeth caused by poor dental hygiene. More importantly, smiling and laughter had long been perceived in the society as manifestations of a lack of self-control and good manners. Paintings with white-toothed smiles emerged after the 1700s, with the gradual rise of a culture that valued perception and responsiveness.<br><br>
+            Recent studies also show that interpretations of smiling may vary from culture to culture. While in most cultures smiling is associated with positive emotions, in certain cultures the same person can be judged as less intelligent when smiling. <span class="blank">32</span><br><br>
+            The amount people smile is culturally influenced as well. People smile more when they are from countries that are high in individualism and low in population. These are often places where the needs and rights of the individual take precedence over those of the group. <span class="blank">33</span> Newcomers from different parts of the world are found to smile more. Without a shared language, they often resort to smiling to get along with others. For them, smiling is a straightforward way to indicate that one is reliable and trustworthy.<br><br>
+            As many psychologists now point out, this simple gesture is in fact far more complicated than it may appear. <span class="blank">34</span>`,
+            reading1: `In March 2022, the Endurance—the lost vessel of the famed polar explorer Ernest Shackleton—was found in Antarctica, 107 years after it sank. The news made headlines around the world, not only for the incredible achievement of the search team, but because the discovery marked the final chapter in a legendary story of extraordinary courage and perseverance.<br><br>
+            On August 4, 1914, Sir Ernest Shackleton, along with a skilled crew of 27, set sail on the Endurance toward the South Pole, hoping to make the first land crossing over Antarctica. From Plymouth, UK, the team arrived in Buenos Aires, Argentina, and on November 5 reached South Georgia Island, the last settlement of civilization en route to Antarctica. There, the real challenge began. Two days after leaving South Georgia in December, the Endurance encountered floating ice, and was soon completely trapped in pack ice.<br><br>
+            The worthy vessel held up for nine months, drifting down south slowly and then pushed northward by the ice. Gradually, the pressure from the ice buckled the planks. Freezing water rushed in and exacerbated the situation. On October 27, 1915, Shackleton ordered his crew to abandon the ship, pitching tents on the ice a mile and a half away. Weeks later, they watched the Endurance sink beneath the Weddell Sea.<br><br>
+            The next five months, the crew camped out on the pack ice as it drifted north, surviving on penguins, seals, and seaweed. Finally, the ice broke up enough for them to escape in lifeboats. For seven days, they sailed more than a hundred miles to the uninhabited Elephant Island. But the crew couldn't survive long there. So, Shackleton made a dangerous attempt to get help: With five crew members, he sailed 800 miles over 16 days across freezing, stormy seas to South Georgia Island. Then the group hiked for 36 hours across the island to reach a whaling station.<br><br>
+            Help was almost at hand, but ice and bad weather hindered their return. On August 30, 1916, Shackleton finally got back to Elephant Island with a ship big enough to rescue the rest of his men. All the members of the expedition team survived, but the Endurance remained lost under the sea until its discovery in 2022.`,
+            reading2: `In many old castles in Europe, visitors often find a fantastic spiral staircase, which provides a captivating focal point as it winds up the building. This prominent structure actually has a long and rich heritage.<br><br>
+            In the Old Testament, reference is made to spiral staircases in the Temple of Solomon, suggesting that they were already in use by around 1,000 BC. The oldest spiral staircase still standing today is at Trajan's Column in Rome. The staircase was built in 113 AD, with a total of 185 steps carved in stone and marble. Around this time, spiral staircases began to find much wider use in Roman architecture and across Europe.<br><br>
+            Throughout the Middle Ages, winding staircases became a well-established feature of European castles, mainly for their advantages in helping to defend against attackers. To begin with, these staircases were quite narrow, so attackers would have to ascend one at a time, making it impossible to launch a mass attack. Also, the stairs were designed to turn clockwise upwards. This means that ascenders would have their right hand tight against the narrowest part of the staircases, close to the central pole, and as a result were unable to use their sword effectively. The attackers' challenge was further complicated by the uneven steps of the staircase, often strategically designed by the castle owners. The defenders, living in the castles, were familiar with the stair pattern and could retreat up them very swiftly; while the attackers were much more likely to stumble and fall, particularly in the dimly lit confines of the staircase.<br><br>
+            Being associated with medieval castles and kings, spiral staircases gradually won popularity in European architecture, with new materials emerging to cope with customers' needs. In Victorian times, cast iron spiral staircases were popular for public buildings and homes for the rich. In the latter half of the 20th century, steel frames became cost-effective, and thus affordable for a much wider staircase market. Then, steel spiral staircases as fire escape stairs appeared in many buildings. Today, spiral staircases come in a wide variety of materials: steel, wood, concrete, and recently even glass. The timeless appeal of their classical design makes spiral staircases a much-desired feature in luxury homes, offices, and public buildings nowadays.`,
+            reading3: `Have you ever wondered why north comes at the top of a map? Well, north may seem a natural choice for the top spot today, but that wasn't always the case.<br><br>
+            Documents from ancient times indicate that many maps in early ages were pointing to the east, where the sun rose. In ancient India, for example, maps were most likely oriented to the east. Though there is no physical evidence to support this, the word <i>dakshina</i> "south" in Indian languages also means "right," suggesting that ancient Indians were oriented toward the east, and therefore south was on their right-hand side. Ample evidences from the Old Testament also suggest that east was at the top of maps in pre-Biblical and Biblical eras, a reason why east is still referred to as the "Orient" today.<br><br>
+            In the oldest surviving maps, south is at the top, and north points down. Early Egyptian maps showed south on top, most likely because the Nile, vital to Egyptian livelihood, originated in the south. As rivers were believed to flow downward, "up" was therefore south. Map makers in Arabia also drew maps with south on top since the earliest Muslims lived north of Mecca, and a south-oriented map would show the followers looking up toward their holy city.<br><br>
+            The preference for north arose during the European age of exploration. At the time, sailors relied on the North Star to find their way across the Mediterranean and later the Atlantic. By the 16th century, when Europe's search for trading routes was at its peak, maps became Eurocentric, with north on top. The expansion of European imperialism in the following centuries further established the "north up" practice as the standard.<br><br>
+            Today, map orientation is taking on a new perspective. In perhaps our most common interaction with maps—the use of GPS systems on our phones and in our cars, directions have ceased to be as important. The layouts are dynamic, oriented toward our travel path.<br><br>
+            So, perhaps the north-on-top practice is less a rule and more a blip. After centuries of technological advancements, it seems we've ended up right where we began in ancient times: with ourselves in the middle, and our destinations at the top.`,
+            mixed: `Located along the sparkling coastline of the Pacific Ocean, Wonder Village is a famous indigenous district in eastern Taiwan. The historic village exhibits the traditional way of life of the tribe there. However, it does not live in the past. As numerous new restaurants and shops have sprung up in recent years, it has become not only a cultural center but also a unique commercial zone. The following six shops are examples of some of the specialty stores there.<br><br>
+            <b>A. Oh Eco</b><br>
+            Greatly concerned about the presence of fake "green" products on the market, Alice Bao decided to open this shop. She sells environmentally friendly items such as reusable bottles, bamboo toothbrushes, and soy candles. "Here everyone looks out for each other and the neighborhood," she says. "There's a sense of community in the area."<br><br>
+            <b>B. After Work</b><br>
+            Neighborhood beer lovers rejoiced when After Work moved in last summer. "We knew we were coming into a really cool neighborhood," says co-owner Joey Ma. Aside from handcrafted beer, the menu boasts hand-made gourmet pizzas such as the Yummy Duck n' Cheese, loaded with roast duck and, yes, creamy delicious cheese. A truly unique blend!<br><br>
+            <b>C. Aroma Paradise</b><br>
+            The fragrances at this scent shop are largely customized to meet the individual shopper's taste. Owner Joseph Tang says he knew the idea would work well in this unique district: "Each store is one of a kind in Wonder Village," he states. "Aroma Paradise wants to create a paradise for those who are looking for fragrance made for their special preferences."<br><br>
+            <b>D. Something Different</b><br>
+            Looking for something unique? Yes, at this tiny antique store you can always find, as promised, something different. Open since 1996, the store features traditional-style home accessories, ranging from cabinets and chairs to picture frames and decorative mirrors.<br><br>
+            <b>E. Beyond World</b><br>
+            Owner Foting Mayaw opened this boutique in what he calls "the most fascinating area in Taiwan." The shop focuses on selling various "good goods" that showcase the skill and spirit of neighborhood artisans. From fashion items to rice snacks, it carries products only from local makers and small businesses owned by indigenous people.<br><br>
+            <b>F. The Pinery</b><br>
+            This restaurant got its name from the pineapple farms that once populated the area. Indeed, the fruit appears in some innovative menu items (e.g., pineapple jam on the burger). "Wonder Village is much more than just a tourist destination," says owner Carol Hon. "It is a place where the old meets the new: diverse, unique, and always full of surprises."`
+        };
+
+        const examQuestions = [
+            // 詞彙題
+            { id: 1, section: "一、詞彙題", pKey: "vocab", q: "The mayor has such a ______ schedule that it takes weeks to arrange an interview with her.", options: ["(A) hasty", "(B) tight", "(C) diligent", "(D) routine"], ans: 1, exp: "正確答案 (B) tight。市長行程緊湊(tight)。" },
+            { id: 2, section: "一、詞彙題", pKey: "vocab", q: "Jane started as an ______ art designer, but now she has a professional studio of her own.", options: ["(A) official", "(B) instant", "(C) amateur", "(D) elementary"], ans: 2, exp: "正確答案 (C) amateur。業餘的(amateur)，與專業(professional)對比。" },
+            { id: 3, section: "一、詞彙題", pKey: "vocab", q: "The teaching ______ at the famous high school soon attracted more than a dozen well-qualified applicants.", options: ["(A) career", "(B) vacancy", "(C) expectation", "(D) inspiration"], ans: 1, exp: "正確答案 (B) vacancy。教學職缺(vacancy)。" },
+            { id: 4, section: "一、詞彙題", pKey: "vocab", q: "Designed by a young engineer, the new product has created far more profit than ______ expected.", options: ["(A) initially", "(B) genuinely", "(C) alternatively", "(D) fundamentally"], ans: 0, exp: "正確答案 (A) initially。最初(initially)預期的。" },
+            { id: 5, section: "一、詞彙題", pKey: "vocab", q: "It has been confirmed that a balanced ______ of fruit and vegetables is a key element to good health.", options: ["(A) dimension", "(B) integration", "(C) provision", "(D) consumption"], ans: 3, exp: "正確答案 (D) consumption。攝取/消耗(consumption)。" },
+            { id: 6, section: "一、詞彙題", pKey: "vocab", q: "As a shy boy afraid of making public appearances, Timmy ______ the thought of speaking before large audiences.", options: ["(A) dreads", "(B) stresses", "(C) wanders", "(D) escapes"], ans: 0, exp: "正確答案 (A) dreads。懼怕(dread)。" },
+            { id: 7, section: "一、詞彙題", pKey: "vocab", q: "To the newly-crowned winner of the piano competition, music is his life's ______ which he has devoted himself to whole-heartedly.", options: ["(A) resource", "(B) impact", "(C) passion", "(D) emphasis"], ans: 2, exp: "正確答案 (C) passion。熱情(passion)。" },
+            { id: 8, section: "一、詞彙題", pKey: "vocab", q: "The drunk driver who shouted at passers-by and ______ them with glass bottles was quickly arrested by the police.", options: ["(A) shattered", "(B) assaulted", "(C) overturned", "(D) condemned"], ans: 1, exp: "正確答案 (B) assaulted。攻擊(assault)。" },
+            { id: 9, section: "一、詞彙題", pKey: "vocab", q: "There were so many people at the bus station that I had to ______ my way through the crowd to board the bus in time.", options: ["(A) crash", "(B) tumble", "(C) elbow", "(D) struggle"], ans: 2, exp: "正確答案 (C) elbow。用手肘擠過人群(elbow one's way)。" },
+            { id: 10, section: "一、詞彙題", pKey: "vocab", q: "Deadly shootings on US campuses have raised ______ concerns about how to prevent such tragic incidents from happening again.", options: ["(A) swift", "(B) brutal", "(C) harsh", "(D) grave"], ans: 3, exp: "正確答案 (D) grave。嚴重的關切(grave concerns)。" },
+
+            // 綜合測驗 (11-15)
+            { id: 11, section: "二、綜合測驗 (11-15)", pKey: "cloze1", q: "請選擇空格 11 的最佳選項：", options: ["(A) what is more", "(B) it turns out", "(C) in other words", "(D) all in all"], ans: 1, exp: "正確答案 (B) it turns out (結果發現/原來)。" },
+            { id: 12, section: "二、綜合測驗 (11-15)", pKey: "cloze1", q: "請選擇空格 12 的最佳選項：", options: ["(A) demonstrate", "(B) immigrate", "(C) communicate", "(D) manipulate"], ans: 2, exp: "正確答案 (C) communicate (溝通)。" },
+            { id: 13, section: "二、綜合測驗 (11-15)", pKey: "cloze1", q: "請選擇空格 13 的最佳選項：", options: ["(A) doubts", "(B) icons", "(C) matches", "(D) clues"], ans: 3, exp: "正確答案 (D) clues (線索)。" },
+            { id: 14, section: "二、綜合測驗 (11-15)", pKey: "cloze1", q: "請選擇空格 14 的最佳選項：", options: ["(A) hardly surprising", "(B) more acceptable", "(C) truly important", "(D) less likely"], ans: 3, exp: "正確答案 (D) less likely (較不可能發生)。" },
+            { id: 15, section: "二、綜合測驗 (11-15)", pKey: "cloze1", q: "請選擇空格 15 的最佳選項：", options: ["(A) responsive to", "(B) annoyed at", "(C) considerate of", "(D) tolerant with"], ans: 0, exp: "正確答案 (A) responsive to (對...有反應)。" },
+
+            // 綜合測驗 (16-20)
+            { id: 16, section: "二、綜合測驗 (16-20)", pKey: "cloze2", q: "請選擇空格 16 的最佳選項：", options: ["(A) accommodate", "(B) compensate", "(C) anticipate", "(D) reinforce"], ans: 0, exp: "正確答案 (A) accommodate (容納、提供休息)。" },
+            { id: 17, section: "二、綜合測驗 (16-20)", pKey: "cloze2", q: "請選擇空格 17 的最佳選項：", options: ["(A) would hardly develop", "(B) had yet to develop", "(C) was fast developing", "(D) had almost developed"], ans: 1, exp: "正確答案 (B) had yet to develop (尚未發展起來)。" },
+            { id: 18, section: "二、綜合測驗 (16-20)", pKey: "cloze2", q: "請選擇空格 18 的最佳選項：", options: ["(A) passed on to", "(B) brought up as", "(C) thought to have", "(D) meant to be"], ans: 3, exp: "正確答案 (D) meant to be (用意是成為...)。" },
+            { id: 19, section: "二、綜合測驗 (16-20)", pKey: "cloze2", q: "請選擇空格 19 的最佳選項：", options: ["(A) if so", "(B) as such", "(C) by then", "(D) in that"], ans: 1, exp: "正確答案 (B) as such (就其本身而論)。" },
+            { id: 20, section: "二、綜合測驗 (16-20)", pKey: "cloze2", q: "請選擇空格 20 的最佳選項：", options: ["(A) a widely known delicacy", "(B) an intimate romantic dinner", "(C) a joyful social activity", "(D) an amazing local cuisine"], ans: 2, exp: "正確答案 (C) a joyful social activity (愉快的社交活動)。" },
+
+            // 文意選填 (21-30)
+            { id: 21, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 21 的答案：", options: ["(D) delay", "(E) unproductive", "(F) risk", "(G) function"], ans: 1, exp: "正確答案 (E) unproductive (沒有生產力的)。" },
+            { id: 22, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 22 的答案：", options: ["(A) retain", "(C) atmosphere", "(F) risk", "(G) function"], ans: 3, exp: "正確答案 (G) function (功能)。" },
+            { id: 23, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 23 的答案：", options: ["(C) atmosphere", "(F) risk", "(H) minimal", "(I) dramatic"], ans: 1, exp: "正確答案 (F) risk (風險)。" },
+            { id: 24, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 24 的答案：", options: ["(A) retain", "(D) delay", "(G) function", "(J) point to"], ans: 1, exp: "正確答案 (D) delay (延緩)。" },
+            { id: 25, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 25 的答案：", options: ["(A) retain", "(B) depend on", "(D) delay", "(J) point to"], ans: 0, exp: "正確答案 (A) retain (保留)。" },
+            { id: 26, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 26 的答案：", options: ["(B) depend on", "(F) risk", "(J) point to", "(I) dramatic"], ans: 2, exp: "正確答案 (J) point to (指出)。" },
+            { id: 27, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 27 的答案：", options: ["(A) retain", "(B) depend on", "(C) atmosphere", "(J) point to"], ans: 1, exp: "正確答案 (B) depend on (取決於)。" },
+            { id: 28, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 28 的答案：", options: ["(F) risk", "(H) minimal", "(I) dramatic", "(C) atmosphere"], ans: 2, exp: "正確答案 (I) dramatic (顯著的)。" },
+            { id: 29, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 29 的答案：", options: ["(C) atmosphere", "(D) delay", "(H) minimal", "(I) dramatic"], ans: 2, exp: "正確答案 (H) minimal (極小的)。" },
+            { id: 30, section: "三、文意選填 (21-30)", pKey: "matching", q: "請對照上方文章與選項，選出空格 30 的答案：", options: ["(B) depend on", "(C) atmosphere", "(F) risk", "(G) function"], ans: 1, exp: "正確答案 (C) atmosphere (氛圍)。" },
+
+            // 篇章結構 (31-34)
+            { id: 31, section: "四、篇章結構 (31-34)", pKey: "discourse", q: "請選擇填入空格 31 的最佳句子：", options: ["(A)", "(B)", "(C)", "(D)", "(E)"], ans: 2, exp: "正確答案 (C)。接續前文提問，並由後文1700年代前的嚴肅肖像畫佐證「歷史多數時間，微笑並不流行」。" },
+            { id: 32, section: "四、篇章結構 (31-34)", pKey: "discourse", q: "請選擇填入空格 32 的最佳句子：", options: ["(A)", "(B)", "(C)", "(D)", "(E)"], ans: 4, exp: "正確答案 (E)。呼應前句「笑會被視為不聰明」，帶出俄羅斯諺語「無緣無故的笑是愚蠢的」。" },
+            { id: 33, section: "四、篇章結構 (31-34)", pKey: "discourse", q: "請選擇填入空格 33 的最佳句子：", options: ["(A)", "(B)", "(C)", "(D)", "(E)"], ans: 0, exp: "正確答案 (A)。後文提到來自世界各地的新移民，故選提及移民多樣性(immigration diversity)的(A)。" },
+            { id: 34, section: "四、篇章結構 (31-34)", pKey: "discourse", q: "請選擇填入空格 34 的最佳句子：", options: ["(A)", "(B)", "(C)", "(D)", "(E)"], ans: 1, exp: "正確答案 (B)。總結段落，指出各種因素促成了微笑現象的不同解讀。" },
+
+            // 閱讀測驗 (35-38)
+            { id: 35, section: "五、閱讀測驗 (35-38)", pKey: "reading1", q: "What is this passage mainly about?", options: ["(A) A renowned Antarctic explorer.", "(B) The extreme weather in Antarctica.", "(C) A challenging voyage to Antarctica.", "(D) The amazing discovery of a sunken ship."], ans: 3, exp: "正確答案 (D)。首段破題指出文章是關於 Endurance 沉船的驚人發現及背後故事。" },
+            { id: 36, section: "五、閱讀測驗 (35-38)", pKey: "reading1", q: "Which of the following idioms is closest in meaning to \"exacerbated the situation\" in the third paragraph?", options: ["(A) Broke the ice.", "(B) Cost an arm and a leg.", "(C) Missed the boat.", "(D) Added fuel to the fire."], ans: 3, exp: "正確答案 (D)。exacerbate 意為「惡化」。冰水湧入使情況雪上加霜 (Added fuel to the fire)。" },
+            { id: 37, section: "五、閱讀測驗 (35-38)", pKey: "reading1", q: "According to the passage, which of the following is true about Shackleton and his Antarctic expedition?", options: ["(A) His journey lasted more than two years.", "(B) He was the first man to cross over the Antarctic.", "(C) His team camped out on Elephant Island for five months.", "(D) He sent five crew members on a lifeboat to get help from a whaling station."], ans: 0, exp: "正確答案 (A)。從 1914 年 8 月到 1916 年 8 月獲救，旅程超過兩年。" },
+            { id: 38, section: "五、閱讀測驗 (35-38)", pKey: "reading1", q: "<i>(原卷地圖判斷題)</i> Which of the following shows the correct route of the Endurance after leaving South Georgia?", options: ["(A) 環狀路線：南喬治亞島 -> 往南困於冰中 -> 隨冰北漂至象島 -> 折返求救", "(B) 一直線路線", "(C) 往東南路線", "(D) 原地停滯"], ans: 0, exp: "正確答案 (A)。根據內文描述，離開南喬治亞島後往南漂，接著被冰層向北推至象島，最後駛回南喬治亞，形成環狀路線。" },
+
+            // 閱讀測驗 (39-42)
+            { id: 39, section: "五、閱讀測驗 (39-42)", pKey: "reading2", q: "Which question can the passage answer?", options: ["(A) Where was the first spiral staircase constructed?", "(B) Who was the first designer of the spiral staircase?", "(C) What is the world's most famous spiral staircase?", "(D) Why is the spiral staircase popular in modern times?"], ans: 3, exp: "正確答案 (D)。文章最後一段解釋了因為其古典設計的永恆魅力，使螺旋梯在現代仍然受歡迎。" },
+            { id: 40, section: "五、閱讀測驗 (39-42)", pKey: "reading2", q: "What does \"them\" in the third paragraph refer to?", options: ["(A) Stairs.", "(B) Confines.", "(C) Attackers.", "(D) Defenders."], ans: 0, exp: "正確答案 (A)。retreat up them (沿著它們撤退上去)，指的就是階梯 (Stairs)。" },
+            { id: 41, section: "五、閱讀測驗 (39-42)", pKey: "reading2", q: "According to the passage, which is a correct time sequence of the materials used in making spiral staircases?", options: ["(A) stone -> iron -> steel -> glass", "(B) stone -> wood -> iron -> steel", "(C) iron -> marble -> wood -> glass", "(D) marble -> wood -> stone -> concrete"], ans: 0, exp: "正確答案 (A)。羅馬時用 stone -> 維多利亞時 iron -> 20世紀後半 steel -> 現代 glass。" },
+            { id: 42, section: "五、閱讀測驗 (39-42)", pKey: "reading2", q: "Which of the following statements can be inferred about spiral staircases in the Medieval Ages?", options: ["(A) The staircase was too narrow to allow any quick retreat.", "(B) The clockwise design favored right-handed castle defenders.", "(C) The uneven steps made it easier to ascend than descend the stairs.", "(D) The staircase was dark enough for defenders to hide from attackers."], ans: 1, exp: "正確答案 (B)。順時針往上表示攻擊者(往上者)右手會被中心柱卡住，因此設計有利於右撇子防守者。" },
+
+            // 閱讀測驗 (43-46)
+            { id: 43, section: "五、閱讀測驗 (43-46)", pKey: "reading3", q: "What is the passage mainly about?", options: ["(A) Why east is referred to as the \"Orient.\"", "(B) How maps differ from GPS in function.", "(C) How map orientation evolved over time.", "(D) Why maps were important during the age of exploration."], ans: 2, exp: "正確答案 (C)。文章主要講述地圖的方位是如何隨時間演變的。" },
+            { id: 44, section: "五、閱讀測驗 (43-46)", pKey: "reading3", q: "What does \"this\" refer to in the second paragraph?", options: ["(A) The word dakshina.", "(B) Physical evidence.", "(C) Ancient India.", "(D) East-orientation of maps."], ans: 3, exp: "正確答案 (D)。this 指的是前一句「古印度地圖很可能是朝東方的」。" },
+            { id: 45, section: "五、閱讀測驗 (43-46)", pKey: "reading3", q: "Which of the following is closest in meaning to \"a blip\" in the last paragraph?", options: ["(A) A temporary state.", "(B) An urgent need.", "(C) A critical decision.", "(D) An advanced system."], ans: 0, exp: "正確答案 (A)。blip 在此指歷史中「暫時的現象/小插曲」。" },
+            { id: 46, section: "五、閱讀測驗 (43-46)", pKey: "reading3", q: "Which of the following statements is true?", options: ["(A) Sailors took the North Star as their final destination.", "(B) The GPS system has a fixed direction for orientation.", "(C) South was placed at the top of maps in the pre-Biblical era.", "(D) Old Islamic maps put south at the top for religious purposes."], ans: 3, exp: "正確答案 (D)。古伊斯蘭地圖將南方放上面，是為了讓信徒朝向聖城麥加（宗教目的）。" },
+
+            // 混合題 (47-50)
+            { id: 47, section: "六、混合題 (47-50)", pKey: "mixed", q: "(填充題 47) Wonder Village is a place where the old meets the new—where tradition coexists harmoniously with ______...", options: ["(此題為非選擇/填充題，請在心中思考答案後點選以核對)"], ans: 0, exp: "參考答案：innovation 或 modernity。因為文中強調 The old meets the new (新舊交融)。" },
+            { id: 48, section: "六、混合題 (47-50)", pKey: "mixed", q: "(填充題 48) ...and local features are perfectly ______ with foreign elements.", options: ["(此題為非選擇/填充題，請在心中思考答案後點選以核對)"], ans: 0, exp: "參考答案：blended, combined, 或 mixed。如文中提到的漢堡與鳳梨醬結合的 blend。" },
+            { id: 49, section: "六、混合題 (47-50)", pKey: "mixed", q: "While visiting Wonder Village, the Chen family decide to buy the following items as souvenirs: (1) a 19th century oil lamp (2) recycled plastic sunglasses (3) an aboriginal wooden beads necklace. Which stores should they go to for these items?", options: ["(A) A, B, C", "(B) D, A, E", "(C) E, F, D", "(D) B, D, F"], ans: 1, exp: "正確答案 (B) D, A, E。(1)古董油燈找古董店 D；(2)回收太陽眼鏡找環保店 A；(3)原住民項鍊找原民店 E。" },
+            { id: 50, section: "六、混合題 (47-50)", pKey: "mixed", q: "(簡答題 50) Which phrase is used by Joseph Tang to describe the \"uniqueness\" of the stores in Wonder Village?", options: ["(此題為非選擇/簡答題，請在心中思考答案後點選以核對)"], ans: 0, exp: "參考答案：\"one of a kind\"。文中 Joseph Tang 說每家店都是獨一無二的 (one of a kind)。" }
+        ];
+
+        let currentQ = 0;
+        let userAnswers = {};
+        let isSubmitted = false;
+        let totalSeconds = 100 * 60;
+        let timerInterval;
+
+        function initQuiz() {
+            renderGrid();
+            showQuestion(0);
+            startTimer();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById("questionGrid");
+            grid.innerHTML = "";
+            examQuestions.forEach((q, index) => {
+                const item = document.createElement("div");
+                item.className = "grid-item";
+                item.innerText = q.id;
+                item.id = `grid-btn-${index}`;
+                item.onclick = () => showQuestion(index);
+                grid.appendChild(item);
+            });
+            updateGridStyles();
+        }
+
+        function updateGridStyles() {
+            examQuestions.forEach((q, index) => {
+                const item = document.getElementById(`grid-btn-${index}`);
+                if (!item) return;
+                
+                item.className = "grid-item";
+                
+                if (index === currentQ) {
+                    item.classList.add("current");
+                } else if (userAnswers[index] !== undefined) {
+                    item.classList.add("answered");
+                }
+
+                if (isSubmitted) {
+                    if (q.options.length === 1) {
+                        item.classList.add("answered");
+                    } else {
+                        if (userAnswers[index] === q.ans) item.classList.add("correct");
+                        else item.classList.add("wrong");
+                    }
+                }
+            });
+        }
+
+        function showQuestion(index) {
+            currentQ = index;
+            const qData = examQuestions[index];
+
+            document.getElementById("sectionTag").innerText = qData.section;
+            document.getElementById("questionText").innerHTML = `第 ${qData.id} 題：<br>${qData.q}`;
+
+            const passageBox = document.getElementById("passageBox");
+            if (passages[qData.pKey]) {
+                passageBox.innerHTML = passages[qData.pKey];
+                
+                const regex = new RegExp(`<span class="blank">${qData.id}</span>`, "g");
+                if(passageBox.innerHTML.match(regex)) {
+                    passageBox.innerHTML = passageBox.innerHTML.replace(regex, `<span class="blank" style="background-color: yellow; color: red;">${qData.id}</span>`);
+                }
+                passageBox.scrollTop = 0; 
+            }
+
+            const container = document.getElementById("optionsContainer");
+            container.innerHTML = "";
+
+            qData.options.forEach((opt, optIdx) => {
+                const label = document.createElement("label");
+                label.className = "option-item";
+                if (userAnswers[index] === optIdx) label.classList.add("selected");
+                
+                const radio = document.createElement("input");
+                radio.type = qData.options.length === 1 ? "button" : "radio";
+                radio.name = `q-${index}`;
+                radio.checked = userAnswers[index] === optIdx;
+                radio.disabled = isSubmitted && qData.options.length > 1;
+
+                radio.onchange = () => {
+                    if (!isSubmitted) {
+                        userAnswers[index] = optIdx;
+                        showQuestion(index);
+                    }
+                };
+
+                label.appendChild(radio);
+                label.appendChild(document.createTextNode(" " + opt));
+                container.appendChild(label);
+            });
+
+            const expBox = document.getElementById("explanationBox");
+            if (isSubmitted) {
+                expBox.innerHTML = `<strong>【解析】</strong><br>${qData.exp}`;
+                expBox.className = "explanation-box show" + ((qData.options.length > 1 && userAnswers[index] !== qData.ans) ? " wrong-ans" : "");
+            } else {
+                expBox.className = "explanation-box";
+            }
+
+            document.getElementById("btnPrev").disabled = index === 0;
+            document.getElementById("btnNext").disabled = index === examQuestions.length - 1;
+            
+            updateGridStyles();
+        }
+
+        function nextQuestion() { if (currentQ < examQuestions.length - 1) showQuestion(currentQ + 1); }
+        function prevQuestion() { if (currentQ > 0) showQuestion(currentQ - 1); }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (totalSeconds <= 0) { clearInterval(timerInterval); calculateScore(); }
+                else {
+                    totalSeconds--;
+                    let mins = Math.floor(totalSeconds / 60);
+                    let secs = totalSeconds % 60;
+                    document.getElementById("timerBox").innerText = `剩餘時間 ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function confirmSubmit() {
+            if (isSubmitted) return alert("您已交卷，請在右方查看詳解與對照原文。");
+            let unanswered = examQuestions.filter((q, idx) => userAnswers[idx] === undefined && q.options.length > 1).length;
+            let msg = unanswered > 0 ? `您還有 ${unanswered} 題選擇題尚未填答！\n確定交卷？` : "確定要交卷結算分數嗎？";
+            if (confirm(msg)) calculateScore();
+        }
+
+        function calculateScore() {
+            clearInterval(timerInterval);
+            isSubmitted = true;
+            let correctCount = 0, totalChoice = 0;
+            
+            examQuestions.forEach((q, idx) => {
+                if (q.options.length > 1) { 
+                    totalChoice++; 
+                    if (userAnswers[idx] === q.ans) correctCount++; 
+                }
+            });
+            
+            document.getElementById("scoreDisplay").innerText = `${correctCount} / ${totalChoice}`;
+            document.getElementById("scoreModal").classList.add("show");
+            document.getElementById("timerBox").innerText = "測驗結束";
+            showQuestion(0);
+        }
+
+        function closeModal() { document.getElementById("scoreModal").classList.remove("show"); }
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
